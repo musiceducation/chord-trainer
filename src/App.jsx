@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
+import { Capacitor } from '@capacitor/core';
 import {
   Volume2, VolumeX, Flame, Settings, Sparkles, Headphones, Ear, BarChart3, ListMusic, Lock, GraduationCap, Search,
 } from 'lucide-react';
@@ -14,6 +15,7 @@ import { TRAINING_KEYS } from './lib/diatonic.js';
 import { loadStats, saveStats } from './lib/stats.js';
 import { loadSettings, saveSettings } from './lib/settings.js';
 import { applyFreeRampCap, canAccessProgression, PRODUCT_IDS } from './lib/entitlement.js';
+import { storeMessageKey, termsOfUseUrl } from './lib/legal.js';
 import {
   DEFAULT_PIANO_SOUND,
   PIANO_SOUND_IDS,
@@ -61,6 +63,9 @@ function settingButtonStyle(active) {
 
 export default function App() {
   const { lang, setLang, t } = useI18n();
+  const storePlatform = Capacitor.getPlatform();
+  const termsUrl = termsOfUseUrl(storePlatform);
+  const storeText = (key) => t(storeMessageKey(key, storePlatform));
   const shot = readShotConfig();
   const shotActive = Boolean(shot);
   const [tab, setTab] = useState(shot?.tab || 'test');
@@ -196,8 +201,8 @@ export default function App() {
   const noticeText = {
     pending: t('iap.pending'),
     unavailable: t('iap.unavailable'),
-    failed: t('iap.failed'),
-    productUnavailable: t('iap.productUnavailable'),
+    failed: storeText('iap.failed'),
+    productUnavailable: storeText('iap.productUnavailable'),
     restoreFailed: t('iap.restoreFailed'),
     restoreNone: t('iap.restoreNone'),
   }[iap.notice] || '';
@@ -496,7 +501,7 @@ export default function App() {
                   priceUnavailable: t('pro.priceUnavailable'),
                   trialActive: t('pro.trialActive'),
                   trialEnded: t('pro.trialEnded'),
-                  trialOffer: t('pro.trialOffer'),
+                  trialOffer: storeText('pro.trialOffer'),
                   subscriptionTitle,
                   subscriptionLength: t('pro.subscriptionLength'),
                   pricePeriod: t('pro.pricePeriod'),
@@ -513,6 +518,7 @@ export default function App() {
                 onBuyPro={() => openPaywall()}
                 onBuySupport={(productId) => iap.buy(productId)}
                 onRestore={iap.restore}
+                termsUrl={termsUrl}
               />
             )}
           </section>
@@ -607,7 +613,7 @@ export default function App() {
         subscriptionLength={t('pro.subscriptionLength')}
         pricePeriod={t('pro.pricePeriod')}
         body={t('pro.paywallBody')}
-        trialOffer={iap.isPro ? null : t('pro.trialOffer')}
+        trialOffer={iap.isPro ? null : storeText('pro.trialOffer')}
         price={iap.prices[PRODUCT_IDS.pro]}
         priceStatus={iap.priceStatus}
         unavailableLabel={t('pro.priceUnavailable')}
@@ -619,6 +625,7 @@ export default function App() {
         retryLabel={t('iap.retry')}
         privacyLabel={t('pro.privacy')}
         termsLabel={t('pro.terms')}
+        termsUrl={termsUrl}
         notice={noticeText}
         busy={iap.busyId === PRODUCT_IDS.pro || iap.busyId === 'restore'}
         onBuy={buyPro}

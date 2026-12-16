@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { PaywallSheet } from '../components/PaywallSheet.jsx';
-import { PRIVACY_POLICY_URL, TERMS_OF_USE_URL } from '../lib/legal.js';
+import { PLAY_TERMS_URL, PRIVACY_POLICY_URL, TERMS_OF_USE_URL } from '../lib/legal.js';
 import { STRINGS } from '../lib/i18n.js';
 
 function renderPaywall(lang, extra = {}) {
@@ -65,6 +65,40 @@ describe('subscription paywall disclosure', () => {
     });
     expect(html).toContain('Chord Trainer Pro Monthly');
     expect(html).toContain('1 month, auto-renews');
+  });
+
+  it('uses the Play terms URL when Android passes one', () => {
+    const html = renderToStaticMarkup(createElement(PaywallSheet, {
+      open: true,
+      title: 'Pro',
+      subscriptionTitle: 'Chord Trainer Pro Monthly',
+      subscriptionLength: '1 month, auto-renews',
+      pricePeriod: 'per month',
+      body: 'Unlocks chord progressions and full stats.',
+      trialOffer: STRINGS.en['pro.trialOfferAndroid'],
+      price: 'HK$54.00',
+      priceStatus: 'ready',
+      unavailableLabel: 'Price unavailable',
+      storeUnavailableLabel: STRINGS.en['iap.unavailable'],
+      native: true,
+      buyLabel: 'Subscribe',
+      restoreLabel: 'Restore Purchases',
+      closeLabel: 'Close',
+      retryLabel: 'Try again',
+      privacyLabel: 'Privacy Policy',
+      termsLabel: 'Terms of Use (EULA)',
+      termsUrl: PLAY_TERMS_URL,
+      notice: '',
+      busy: false,
+      onBuy: () => {},
+      onRestore: () => {},
+      onRetry: () => {},
+      onClose: () => {},
+    }));
+    expect(html).toContain(`href="${PLAY_TERMS_URL}"`);
+    expect(html).not.toContain(TERMS_OF_USE_URL);
+    expect(html).toContain('Google Play');
+    expect(html).not.toContain('Apple ID');
   });
 
   it('keeps Subscribe disabled and offers retry when the product did not load', () => {

@@ -103,7 +103,13 @@ export function isActiveProTransaction(purchase, now = Date.now()) {
   const id = productIdOf(purchase);
   if (!isProProduct(id)) return false;
   if (purchase.revocationDate) return false;
-  if (purchase.purchaseState === '0' || purchase.purchaseState === 0) return false;
+  // StoreKit purchasing is 0. Play Billing pending is 2 (PURCHASED is 1).
+  if (
+    purchase.purchaseState === '0'
+    || purchase.purchaseState === 0
+    || purchase.purchaseState === '2'
+    || purchase.purchaseState === 2
+  ) return false;
   if (purchase.isPending === true || purchase.pending === true) return false;
 
   if (isProSubscriptionProduct(id)) {

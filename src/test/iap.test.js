@@ -287,6 +287,79 @@ describe('native StoreKit path', () => {
     expect(result).toMatchObject({ ok: true, isPro: false });
   });
 
+  it('buys Play subscriptions with the base plan id the store returned', async () => {
+    const purchaseProduct = vi.fn().mockImplementation(async ({ productIdentifier }) => ({
+      productIdentifier,
+      purchaseState: '1',
+    }));
+    const basePlanId = 'monthly';
+    const client = createIapClient({
+      isNative: () => true,
+      getPlatform: () => 'android',
+      retryDelayMs: 0,
+      getNativePurchases: async () => ({
+        NativePurchases: {
+          isBillingSupported: async () => ({ isBillingSupported: true }),
+          getProducts: async ({ productType }) => {
+            if (productType === 'subs') {
+              return {
+                products: [
+                  {
+                    identifier: basePlanId,
+                    planIdentifier: PRODUCT_IDS.pro,
+                    priceString: 'Free',
+                    price: 0,
+                    title: 'Chord Trainer Pro Monthly',
+                  },
+                  {
+                    identifier: basePlanId,
+                    planIdentifier: PRODUCT_IDS.pro,
+                    priceString: 'HK$54.00',
+                    price: 54,
+                    title: 'Chord Trainer Pro Monthly',
+                  },
+                ],
+              };
+            }
+            return { products: [] };
+          },
+          purchaseProduct,
+        },
+        PURCHASE_TYPE: { INAPP: 'inapp', SUBS: 'subs' },
+      }),
+    });
+
+    const catalog = await client.loadProductPrices();
+    expect(catalog.prices[PRODUCT_IDS.pro]).toBe('HK$54.00');
+    expect(catalog.products[PRODUCT_IDS.pro].basePlanId).toBe(basePlanId);
+    expect(JSON.stringify(catalog)).not.toMatch(/\$6\.99|\$9\.99/);
+
+    const pro = await client.purchase(PRODUCT_IDS.pro);
+    expect(pro.ok).toBe(true);
+    expect(purchaseProduct).toHaveBeenCalledWith({
+      productIdentifier: PRODUCT_IDS.pro,
+      productType: 'subs',
+      isConsumable: false,
+      planIdentifier: basePlanId,
+    });
+    expect(purchaseProduct.mock.calls[0][0].quantity).toBeUndefined();
+  });
+
+  it('does not call Play Billing for a subscription until a base plan id was loaded', async () => {
+    const purchaseProduct = vi.fn();
+    const client = createIapClient({
+      isNative: () => true,
+      getPlatform: () => 'android',
+      getNativePurchases: async () => ({
+        NativePurchases: { purchaseProduct },
+        PURCHASE_TYPE: { INAPP: 'inapp', SUBS: 'subs' },
+      }),
+    });
+    const pro = await client.purchase(PRODUCT_IDS.pro);
+    expect(pro).toMatchObject({ ok: false, reason: 'product_unavailable' });
+    expect(purchaseProduct).not.toHaveBeenCalled();
+  });
+
   it('keeps the cached hint when StoreKit verification throws', async () => {
     const client = createIapClient({
       isNative: () => true,
