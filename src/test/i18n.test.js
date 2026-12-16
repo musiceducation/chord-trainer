@@ -109,6 +109,11 @@ describe('i18n', () => {
     expect(STRINGS.en['support.disclaimer']).toMatch(/unlock no features/i);
     expect(STRINGS['zh-Hant']['support.disclaimer']).toMatch(/不會解鎖/);
     expect(STRINGS.en['pro.trialOffer']).toMatch(/7-day free trial/i);
+    expect(STRINGS.en['pro.trialOffer']).toMatch(/Apple ID/);
+    expect(STRINGS.en['pro.trialOfferAndroid']).toMatch(/Google Play/);
+    expect(STRINGS.en['pro.trialOfferAndroid']).not.toMatch(/Apple ID/);
+    expect(STRINGS.en['iap.failedAndroid']).toMatch(/Google Play/);
+    expect(STRINGS.en['iap.unavailable']).toMatch(/Android/);
     expect(STRINGS.en['pro.subscriptionLength']).toMatch(/1 month/i);
     expect(STRINGS.en['pro.subscriptionLength']).toMatch(/auto-renew/i);
     expect(STRINGS.en['pro.paywallBody']).toMatch(/progressions/i);

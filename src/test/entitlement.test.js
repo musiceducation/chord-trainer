@@ -121,6 +121,12 @@ describe('support purchases grant nothing', () => {
       { productIdentifier: PRODUCT_IDS.pro, purchaseState: '0' },
     ])).toBe(false);
     expect(entitlementFromPurchases([
+      { productIdentifier: PRODUCT_IDS.pro, purchaseState: '2' },
+    ])).toBe(false);
+    expect(entitlementFromPurchases([
+      { productIdentifier: PRODUCT_IDS.pro, purchaseState: '1' },
+    ])).toBe(true);
+    expect(entitlementFromPurchases([
       { productIdentifier: PRODUCT_IDS.supportLarge },
       { productIdentifier: PRODUCT_IDS.pro },
     ])).toBe(true);

@@ -7,6 +7,9 @@
     "backgroundColor": "#070912",
     "scrollEnabled": false
   },
+  "android": {
+    "backgroundColor": "#070912"
+  },
   "plugins": {
     "SplashScreen": {
       "launchAutoHide": true,

@@ -21,6 +21,7 @@ export function IapSettings({
   onBuyPro,
   onBuySupport,
   onRestore,
+  termsUrl,
 }) {
   const busy = Boolean(busyId);
   const smallPrice = priceText({
@@ -95,6 +96,7 @@ export function IapSettings({
       <LegalLinks
         privacyLabel={labels.privacy}
         termsLabel={labels.terms}
+        termsUrl={termsUrl}
         className="mb-3"
       />
 

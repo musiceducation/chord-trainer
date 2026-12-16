@@ -19,3 +19,14 @@ build/
 
 # Fastlane local config and App Store Connect keys
 ios/fastlane/
+
+# Android SDK path and Play upload keys. Never commit keystores.
+android/local.properties
+android/.gradle/
+android/app/build/
+android/build/
+android/keystore.properties
+*.keystore
+*.jks
+*.apk
+*.aab

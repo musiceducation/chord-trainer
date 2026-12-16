@@ -11,6 +11,7 @@ export function priceText({ price, status, unavailableLabel }) {
 export function LegalLinks({
   privacyLabel,
   termsLabel,
+  termsUrl = TERMS_OF_USE_URL,
   className = '',
   openUrl = openExternalUrl,
 }) {
@@ -30,10 +31,10 @@ export function LegalLinks({
         {privacyLabel}
       </a>
       <a
-        href={TERMS_OF_USE_URL}
+        href={termsUrl}
         className={linkClass}
         data-testid="terms-of-use-link"
-        onClick={(event) => open(event, TERMS_OF_USE_URL)}
+        onClick={(event) => open(event, termsUrl)}
       >
         {termsLabel}
       </a>
@@ -60,6 +61,7 @@ export function PaywallSheet({
   retryLabel,
   privacyLabel,
   termsLabel,
+  termsUrl = TERMS_OF_USE_URL,
   notice,
   busy,
   onBuy,
@@ -134,7 +136,7 @@ export function PaywallSheet({
           >
             {busy ? '…' : buyLabel}
           </button>
-          <LegalLinks privacyLabel={privacyLabel} termsLabel={termsLabel} className="justify-center" />
+          <LegalLinks privacyLabel={privacyLabel} termsLabel={termsLabel} termsUrl={termsUrl} className="justify-center" />
           <button
             type="button"
             className="btn-secondary justify-center touch-none"

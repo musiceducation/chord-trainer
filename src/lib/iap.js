@@ -3,6 +3,7 @@ import {
   ALL_PRODUCT_IDS,
   PRODUCT_IDS,
   PRO_PRODUCT_IDS,
+  PRO_SUBSCRIPTION_IDS,
   entitlementFromPurchases,
   isProSubscriptionProduct,
   isSupportProduct,
@@ -13,6 +14,41 @@ const SUBS = 'subs';
 
 function defaultIsNative() {
   return Capacitor.isNativePlatform();
+}
+
+function defaultGetPlatform() {
+  return Capacitor.getPlatform();
+}
+
+function isPaidStorePrice(product) {
+  const amount = Number(product?.price);
+  if (Number.isFinite(amount) && amount > 0) return true;
+  const label = storePriceString(product);
+  if (!label) return false;
+  if (/^free$/i.test(label)) return false;
+  if (Number.isFinite(amount) && amount <= 0) return false;
+  return true;
+}
+
+/**
+ * Play Billing rows from @capgo/native-purchases 7.19.3 put the subscription
+ * id in `planIdentifier` and the base plan id in `identifier`. StoreKit puts
+ * the product id in `identifier` and omits `planIdentifier`.
+ */
+function subscriptionSku(product) {
+  const plan = typeof product?.planIdentifier === 'string' ? product.planIdentifier.trim() : '';
+  const id = typeof product?.identifier === 'string' ? product.identifier.trim() : '';
+  if (PRO_SUBSCRIPTION_IDS.includes(plan)) return plan;
+  if (PRO_SUBSCRIPTION_IDS.includes(id)) return id;
+  if (plan.startsWith(PRODUCT_IDS.pro) || id.startsWith(PRODUCT_IDS.pro)) return PRODUCT_IDS.pro;
+  return '';
+}
+
+function playBasePlanId(product, sku) {
+  const plan = typeof product?.planIdentifier === 'string' ? product.planIdentifier.trim() : '';
+  const id = typeof product?.identifier === 'string' ? product.identifier.trim() : '';
+  if (plan === sku && id && id !== sku) return id;
+  return '';
 }
 
 async function defaultGetNativePurchases() {
@@ -115,11 +151,13 @@ function purchaseTypeFor(productId, PURCHASE_TYPE) {
 export function createIapClient(deps = {}) {
   const {
     isNative = defaultIsNative,
+    getPlatform = defaultGetPlatform,
     getNativePurchases = defaultGetNativePurchases,
     sleep = defaultSleep,
     retryDelayMs = 300,
     maxAttempts = 3,
   } = deps;
+  const androidBasePlans = {};
 
   async function nativeModule() {
     const mod = await getNativePurchases();
@@ -162,6 +200,7 @@ export function createIapClient(deps = {}) {
     if (!isNative()) return empty;
 
     try {
+      for (const key of Object.keys(androidBasePlans)) delete androidBasePlans[key];
       const { NativePurchases, PURCHASE_TYPE } = await nativeModule();
       const billing = await NativePurchases.isBillingSupported?.();
       if (billing && billing.isBillingSupported === false) {
@@ -197,19 +236,41 @@ export function createIapClient(deps = {}) {
           { retryEmpty: true },
         );
         fetched.products.forEach((product) => {
-          rememberProduct(prices, products, product);
-          const id = product?.identifier;
+          const sku = subscriptionSku(product);
+          if (!sku) {
+            rememberProduct(prices, products, product);
+            return;
+          }
           const price = storePriceString(product);
-          // Capgo may return introductory-offer rows under a related id.
-          if (id && price && (subsIds.includes(id) || id.startsWith(PRODUCT_IDS.pro))) {
-            prices[PRODUCT_IDS.pro] = prices[PRODUCT_IDS.pro] || price;
-            if (!products[PRODUCT_IDS.pro]) products[PRODUCT_IDS.pro] = products[id];
+          const title = typeof product?.title === 'string' ? product.title.trim() : '';
+          const basePlanId = playBasePlanId(product, sku);
+          const paid = isPaidStorePrice(product);
+          const existing = products[sku];
+          const replace = !existing || (paid && existing.paid !== true);
+          if (replace) {
+            if (price) prices[sku] = price;
+            products[sku] = {
+              title: title || existing?.title || null,
+              price: price || existing?.price || null,
+              ...(basePlanId || existing?.basePlanId
+                ? { basePlanId: basePlanId || existing.basePlanId }
+                : {}),
+              paid,
+            };
+          } else if (basePlanId && !existing.basePlanId) {
+            existing.basePlanId = basePlanId;
+          }
+          if (getPlatform() === 'android' && (basePlanId || existing?.basePlanId)) {
+            androidBasePlans[sku] = basePlanId || existing?.basePlanId || androidBasePlans[sku];
           }
         });
       }
 
       const missingProductIds = ALL_PRODUCT_IDS.filter((id) => !prices[id]);
       const subscriptionReady = Boolean(prices[PRODUCT_IDS.pro]);
+      for (const product of Object.values(products)) {
+        if (product && typeof product === 'object') delete product.paid;
+      }
       return {
         storeAvailable: true,
         loadFailed: !subscriptionReady,
@@ -219,6 +280,7 @@ export function createIapClient(deps = {}) {
         missingProductIds,
       };
     } catch {
+      for (const key of Object.keys(androidBasePlans)) delete androidBasePlans[key];
       return {
         storeAvailable: true,
         loadFailed: true,
@@ -253,6 +315,15 @@ export function createIapClient(deps = {}) {
         isConsumable: isSupportProduct(productId),
       };
       if (!isProSubscriptionProduct(productId)) request.quantity = 1;
+      // Play Billing subscriptions need the base plan id returned by getProducts.
+      // Do not invent one, and do not send it to StoreKit.
+      if (getPlatform() === 'android' && isProSubscriptionProduct(productId)) {
+        const planIdentifier = androidBasePlans[productId];
+        if (!planIdentifier) {
+          return { ok: false, reason: 'product_unavailable', productId };
+        }
+        request.planIdentifier = planIdentifier;
+      }
       const transaction = await NativePurchases.purchaseProduct(request);
       const purchasedId = transaction?.productIdentifier || productId;
       if (purchasedId !== productId) {
