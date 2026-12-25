@@ -72,7 +72,7 @@ describe('ear quality listening mode', () => {
     expect(html).not.toContain('Triads');
     expect(html).not.toContain('Sevenths');
     expect(STRINGS['zh-Hant']['listen.title']).toBe('聽力辨型');
-    expect(STRINGS['zh-Hant']['tab.listen']).toBe('聽力');
+    expect(STRINGS['zh-Hant']['tab.listen']).toBe('辨型');
     expect(STRINGS.en['abrsm.tier.easy']).toBe('Easy');
     expect(STRINGS['zh-Hant']['abrsm.tier.easy']).toBe('簡單');
     expect(STRINGS['zh-Hant']['abrsm.tier.medium']).toBe('中級');

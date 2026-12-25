@@ -35,6 +35,18 @@ describe('i18n', () => {
   it('translates Traditional and Simplified Chinese', () => {
     expect(t('zh-Hant', 'tab.test')).toBe('辨識');
     expect(t('zh-Hans', 'tab.test')).toBe('识别');
+    expect(t('zh-Hant', 'tab.ear')).toBe('聽彈');
+    expect(t('zh-Hans', 'tab.ear')).toBe('听弹');
+    expect(t('zh-Hant', 'tab.listen')).toBe('辨型');
+    expect(t('zh-Hans', 'tab.listen')).toBe('辨型');
+    expect(t('zh-Hant', 'tab.abrsm')).toBe('級數');
+    expect(t('zh-Hans', 'tab.abrsm')).toBe('级数');
+    expect(t('zh-Hant', 'tab.progression')).toBe('進行');
+    expect(t('zh-Hans', 'tab.progression')).toBe('进行');
+    expect(t('zh-Hant', 'tab.lookup')).toBe('查詢');
+    expect(t('zh-Hans', 'tab.lookup')).toBe('查询');
+    expect(t('zh-Hant', 'tab.stats')).toBe('統計');
+    expect(t('zh-Hans', 'tab.stats')).toBe('统计');
     expect(t('zh-Hant', 'stats.resetConfirm')).toBe('重設');
     expect(t('zh-Hans', 'stats.resetConfirm')).toBe('重置');
   });
@@ -161,9 +173,12 @@ describe('i18n', () => {
     expect(lang).toBe('en');
     expect(storage.getItem(LANG_KEY)).toBeNull();
     expect(t(lang, 'tab.test')).toBe('Identify');
-    expect(t(lang, 'tab.ear')).toBe('Train');
+    expect(t(lang, 'tab.ear')).toBe('Play back');
+    expect(t(lang, 'tab.listen')).toBe('Quality');
     expect(t(lang, 'tab.abrsm')).toBe('Roman');
-    expect(t(lang, 'tab.progression')).toBe('Progress');
+    expect(t(lang, 'tab.progression')).toBe('Progression');
+    expect(t(lang, 'tab.lookup')).toBe('Lookup');
+    expect(t(lang, 'tab.stats')).toBe('Stats');
     expect(t(lang, 'settings.language')).toBe('Language');
     storage.setItem(LANG_KEY, 'zh-TW');
     expect(loadLang(storage, ['zh-Hant', 'zh-TW'])).toBe('en');
