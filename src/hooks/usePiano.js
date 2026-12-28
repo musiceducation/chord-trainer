@@ -5,6 +5,7 @@ import {
   primePiano,
   schedulePianoNotes,
   setActivePianoSound,
+  stopPianoVoices,
 } from '../lib/pianoEngine.js';
 import { normalizePianoSound } from '../lib/pianoSamples.js';
 
@@ -144,6 +145,25 @@ export function usePiano(enabled, pianoSound) {
     }
   }, [enabled]);
 
+  const playScheduled = useCallback((specs) => {
+    if (!enabled) return false;
+    try {
+      const ctx = getSharedPianoContext();
+      if (!ctx || !specs?.length) return false;
+      return guardPlay(schedulePianoNotes(ctx, specs));
+    } catch {
+      return false;
+    }
+  }, [enabled]);
+
+  const stopPlayback = useCallback(() => {
+    try {
+      stopPianoVoices(getSharedPianoContext());
+    } catch {
+      /* stopping is best-effort */
+    }
+  }, []);
+
   const playSequence = useCallback(async (chordMidisList, gapMs = 1100, signal = null) => {
     if (!enabled) return false;
     try {
@@ -161,7 +181,7 @@ export function usePiano(enabled, pianoSound) {
     }
   }, [enabled, playChord]);
 
-  return { playNote, playChord, playSequence };
+  return { playNote, playChord, playSequence, playScheduled, stopPlayback };
 }
 
 function isAbortError(err) {
