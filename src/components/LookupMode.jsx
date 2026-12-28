@@ -1,6 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { AdvancedChordsList } from './AdvancedChordsList.jsx';
 import { Keyboard } from './Keyboard.jsx';
-import { usePiano } from '../hooks/usePiano.js';
+import { getSharedPianoContext, usePiano } from '../hooks/usePiano.js';
+import {
+  advancedChordAudioSpecs,
+  advancedChordRoot,
+  advancedHighlightAt,
+} from '../lib/advancedChords.js';
 import { chordTypeI18nKey } from '../lib/chords.js';
 import {
   LOOKUP_LOOP_GAP_MS,
@@ -48,7 +54,7 @@ function qualityDomId(type) {
 
 export function LookupMode({ soundOn, pianoSound, hidden }) {
   const { t } = useI18n();
-  const { playNote, playChord } = usePiano(soundOn && !hidden, pianoSound);
+  const { playNote, playChord, playScheduled, stopPlayback } = usePiano(soundOn && !hidden, pianoSound);
   const [root, setRoot] = useState(null);
   const [type, setType] = useState(null);
   const [symbol, setSymbol] = useState('');
@@ -60,25 +66,39 @@ export function LookupMode({ soundOn, pianoSound, hidden }) {
   const [playing, setPlaying] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [loopRun, setLoopRun] = useState(0);
+  const [advancedType, setAdvancedType] = useState(null);
+  const [advancedHighlight, setAdvancedHighlight] = useState(null);
+  const [advancedRun, setAdvancedRun] = useState(0);
   const pianoHighlight = useMemo(() => lookupPianoHighlight(voicing), [voicing]);
   const nextQueueId = useRef(1);
   const queueRef = useRef(queue);
   queueRef.current = queue;
   const queueEmpty = queue.length === 0;
+  const advancedRoot = advancedChordRoot(root);
+  const advancedVoicingRef = useRef(null);
+  const advancedClockRef = useRef({ origin: null, startedAt: 0, toneCount: 0 });
 
   useEffect(() => {
-    const held = Boolean(playing && !hidden);
+    const held = Boolean((playing || advancedType) && !hidden);
     setAudioHold('lookup', held);
     return () => setAudioHold('lookup', false);
-  }, [playing, hidden]);
+  }, [playing, hidden, advancedType]);
 
   const stopLoop = () => {
     setPlaying(false);
     setActiveIndex(-1);
   };
 
+  const stopAdvanced = (silence = true) => {
+    advancedVoicingRef.current = null;
+    setAdvancedType(null);
+    setAdvancedHighlight(null);
+    if (silence) stopPlayback();
+  };
+
   const reveal = (next) => {
     stopLoop();
+    stopAdvanced();
     setRoot(next.root);
     setType(next.type);
     setBass(next.bass || null);
@@ -91,6 +111,7 @@ export function LookupMode({ soundOn, pianoSound, hidden }) {
 
   const fail = (formats) => {
     stopLoop();
+    stopAdvanced();
     setRoot(null);
     setType(null);
     setBass(null);
@@ -99,6 +120,7 @@ export function LookupMode({ soundOn, pianoSound, hidden }) {
   };
 
   const pickRoot = (nextRoot) => {
+    stopAdvanced();
     if (type == null) {
       setRoot(nextRoot);
       setSymbol('');
@@ -186,10 +208,29 @@ export function LookupMode({ soundOn, pianoSound, hidden }) {
     setKeyboardStart(chord.keyboardStart);
   };
 
+  const playAdvancedRow = (row) => {
+    if (!row?.voicing?.length || hidden) return;
+    stopLoop();
+    stopAdvanced(false);
+    stopPlayback();
+    advancedVoicingRef.current = row.voicing;
+    const ctx = soundOn ? getSharedPianoContext() : null;
+    advancedClockRef.current = {
+      origin: ctx && Number.isFinite(ctx.currentTime) ? ctx.currentTime : null,
+      startedAt: typeof performance !== 'undefined' ? performance.now() : Date.now(),
+      toneCount: row.voicing.length,
+    };
+    setAdvancedType(row.type);
+    setAdvancedHighlight(advancedHighlightAt(0, row.voicing.length));
+    setAdvancedRun((n) => n + 1);
+    if (soundOn) playScheduled(advancedChordAudioSpecs(row.voicing));
+  };
+
   const playQueue = () => {
     if (queueEmpty || !soundOn || hidden) return;
     const first = queue[0];
     if (!first) return;
+    stopAdvanced();
     // Attack chord 0 inside the tap so WKWebView can resume the audio context.
     // The effect plays the rest of the loop one gap later.
     setActiveIndex(0);
@@ -235,6 +276,40 @@ export function LookupMode({ soundOn, pianoSound, hidden }) {
       stop();
     };
   }, [playing, hidden, soundOn, loopRun, playChord, queueEmpty]);
+
+  useEffect(() => {
+    if (!advancedType || hidden) {
+      if (hidden && advancedType) {
+        advancedVoicingRef.current = null;
+        setAdvancedType(null);
+        setAdvancedHighlight(null);
+        stopPlayback();
+      }
+      return undefined;
+    }
+    let raf = 0;
+    let alive = true;
+    const tick = () => {
+      if (!alive) return;
+      const clock = advancedClockRef.current;
+      const ctx = getSharedPianoContext();
+      const elapsedMs = clock.origin != null && ctx && Number.isFinite(ctx.currentTime)
+        ? (ctx.currentTime - clock.origin) * 1000
+        : ((typeof performance !== 'undefined' ? performance.now() : Date.now()) - clock.startedAt);
+      setAdvancedHighlight(advancedHighlightAt(elapsedMs, clock.toneCount));
+      raf = window.requestAnimationFrame(tick);
+    };
+    if (typeof window.requestAnimationFrame !== 'function') return undefined;
+    raf = window.requestAnimationFrame(tick);
+    return () => {
+      alive = false;
+      if (raf) window.cancelAnimationFrame(raf);
+    };
+  }, [advancedType, advancedRun, hidden, stopPlayback]);
+
+  useEffect(() => {
+    if (!soundOn) stopPlayback();
+  }, [soundOn, stopPlayback]);
 
   const ready = root != null && type != null;
   const chordName = ready ? (bass ? `${root}${type}/${bass}` : `${root}${type}`) : '';
@@ -316,6 +391,13 @@ export function LookupMode({ soundOn, pianoSound, hidden }) {
             );
           })}
         </div>
+
+        <AdvancedChordsList
+          root={advancedRoot}
+          activeType={advancedType}
+          highlight={advancedHighlight}
+          onPlayRow={playAdvancedRow}
+        />
       </div>
 
       <form onSubmit={submitSymbol} className="shrink-0 flex gap-1.5 items-center mt-2">

@@ -732,6 +732,17 @@ export function schedulePianoNotes(ctx, specs) {
   return Promise.all(jobs).then((results) => results.some(Boolean));
 }
 
+/** Fade every live or future voice. Used when Lookup interrupts a teaching arpeggio. */
+export function stopPianoVoices(ctx, fade = 0.04) {
+  if (!ctx || ctx.state === 'closed') return;
+  const graph = graphs.get(ctx);
+  if (!graph) return;
+  const now = Number.isFinite(ctx.currentTime) ? ctx.currentTime : 0;
+  for (const voice of [...graph.voices]) {
+    releaseVoice(voice, now, fade);
+  }
+}
+
 export function installDecodedSampleForTests(file, buffer) {
   bufferCache.set(cacheKey(file), buffer);
 }
