@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { Check, SkipForward, Headphones, Play, Lightbulb } from 'lucide-react';
 import { ChoiceButtons } from './ChoiceButtons.jsx';
+import { ActionButton } from './motion/ActionButton.jsx';
 import { usePiano } from '../hooks/usePiano.js';
 import { useTimeoutCleanup } from '../hooks/useTimeoutCleanup.js';
 import {
@@ -263,7 +264,7 @@ export function EarQualityMode({
       </div>
 
       <div className="flex justify-center gap-2 pb-2 safe-bottom">
-        <button
+        <ActionButton
           type="button"
           onClick={showHint}
           disabled={feedback === 'correct'}
@@ -271,8 +272,8 @@ export function EarQualityMode({
         >
           <Lightbulb size={13} className="text-amber-300" aria-hidden="true" />
           <span className="ui-action-label text-amber-200">{t('action.hint')}</span>
-        </button>
-        <button
+        </ActionButton>
+        <ActionButton
           type="button"
           onClick={replay}
           disabled={!soundOn}
@@ -280,11 +281,11 @@ export function EarQualityMode({
         >
           <Play size={13} className="text-emerald-300" aria-hidden="true" />
           <span className="ui-action-label text-emerald-200">{t('action.replay')}</span>
-        </button>
-        <button type="button" onClick={skip} className="btn-action btn-neutral touch-none">
+        </ActionButton>
+        <ActionButton type="button" onClick={skip} className="btn-action btn-neutral touch-none">
           <SkipForward size={13} className="text-slate-400" aria-hidden="true" />
           <span className="ui-action-label text-slate-400">{t('action.skip')}</span>
-        </button>
+        </ActionButton>
       </div>
     </div>
   );

@@ -1,3 +1,5 @@
+import { ActionButton } from './motion/ActionButton.jsx';
+
 export function ChoiceButtons({
   choices,
   disabled = false,
@@ -24,7 +26,7 @@ export function ChoiceButtons({
         const hinted = hintId === id;
         const correct = correctId === id;
         return (
-          <button
+          <ActionButton
             key={getKey ? getKey(choice) : String(id)}
             type="button"
             data-testid={testIdFor ? testIdFor(choice) : undefined}
@@ -46,7 +48,7 @@ export function ChoiceButtons({
             }}
           >
             <span className="display-font text-lg leading-none">{getLabel(choice)}</span>
-          </button>
+          </ActionButton>
         );
       })}
     </div>

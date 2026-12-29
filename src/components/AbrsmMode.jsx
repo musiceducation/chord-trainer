@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { Check, SkipForward, Sparkles, Lightbulb } from 'lucide-react';
 import { AnswerSurface } from './AnswerSurface.jsx';
 import { RomanFigure } from './RomanFigure.jsx';
+import { ActionButton } from './motion/ActionButton.jsx';
 import { usePiano } from '../hooks/usePiano.js';
 import { useTimeoutCleanup } from '../hooks/useTimeoutCleanup.js';
 import {
@@ -347,7 +348,7 @@ export function AbrsmMode({
       />
 
       <div className="flex justify-center gap-2 pb-2 safe-bottom">
-        <button
+        <ActionButton
           type="button"
           onClick={showHint}
           disabled={feedback === 'correct' || lockedCorrect.size === question.pcs.size}
@@ -355,11 +356,11 @@ export function AbrsmMode({
         >
           <Lightbulb size={13} className="text-amber-300" aria-hidden="true" />
           <span className="ui-action-label text-amber-200">{t('action.hint')}</span>
-        </button>
-        <button type="button" onClick={skip} className="btn-action btn-neutral touch-none">
+        </ActionButton>
+        <ActionButton type="button" onClick={skip} className="btn-action btn-neutral touch-none">
           <SkipForward size={13} className="text-slate-400" aria-hidden="true" />
           <span className="ui-action-label text-slate-400">{t('action.skip')}</span>
-        </button>
+        </ActionButton>
       </div>
     </div>
   );

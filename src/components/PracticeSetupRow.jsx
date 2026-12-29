@@ -1,3 +1,4 @@
+import { Switch } from '@animate-ui/react/primitives/base-ui/switch';
 import { DIFFICULTY_LEVELS } from '../lib/constants.js';
 import { useI18n } from '../hooks/useI18n.jsx';
 
@@ -9,14 +10,6 @@ function difficultyStyle(active) {
     border: `1px solid ${active ? 'rgba(122,162,247,0.5)' : 'rgba(255,255,255,0.05)'}`,
     color: active ? '#C0CAF5' : '#565F89',
     fontWeight: active ? 700 : 500,
-  };
-}
-
-function inversionStyle(active) {
-  return {
-    background: active ? 'rgba(187,154,247,0.18)' : 'rgba(255,255,255,0.02)',
-    border: `1px solid ${active ? 'rgba(187,154,247,0.5)' : 'rgba(255,255,255,0.05)'}`,
-    color: active ? '#E0D4FF' : '#565F89',
   };
 }
 
@@ -60,16 +53,25 @@ export function PracticeSetupRow({
         );
       })}
       {showInversions && (
-        <button
-          type="button"
-          aria-pressed={Boolean(inversions)}
-          data-testid="inversion-toggle"
-          onClick={() => onInversionsChange(!inversions)}
-          className="px-3 py-1 rounded-full text-xs font-semibold touch-none active:scale-[0.98]"
-          style={inversionStyle(Boolean(inversions))}
+        <label
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold touch-none"
+          style={{
+            background: inversions ? 'rgba(187,154,247,0.18)' : 'rgba(255,255,255,0.02)',
+            border: `1px solid ${inversions ? 'rgba(187,154,247,0.5)' : 'rgba(255,255,255,0.05)'}`,
+            color: inversions ? '#E0D4FF' : '#565F89',
+          }}
         >
-          {inversionLabel || t('identify.inversions')}
-        </button>
+          <Switch.Root
+            checked={Boolean(inversions)}
+            onCheckedChange={(checked) => onInversionsChange(Boolean(checked))}
+            data-testid="inversion-toggle"
+            aria-label={inversionLabel || t('identify.inversions')}
+            className="inversion-switch"
+          >
+            <Switch.Thumb className="inversion-switch-thumb" />
+          </Switch.Root>
+          <span>{inversionLabel || t('identify.inversions')}</span>
+        </label>
       )}
     </div>
   );

@@ -18,6 +18,7 @@ import {
   recordWrongAttempt,
 } from '../lib/stats.js';
 import { useI18n } from '../hooks/useI18n.jsx';
+import { ActionButton } from './motion/ActionButton.jsx';
 
 const CHORD_GAP_MS = 1100;
 
@@ -451,7 +452,7 @@ export function ProgressionEarMode({
       </section>
 
       <div className="flex justify-center flex-wrap gap-2 pb-2 safe-bottom">
-        <button
+        <ActionButton
           type="button"
           onClick={showHint}
           disabled={feedback !== null}
@@ -459,8 +460,8 @@ export function ProgressionEarMode({
         >
           <Lightbulb size={13} className="text-amber-300" aria-hidden="true" />
           <span className="ui-action-label text-amber-200">{t('action.hint')}</span>
-        </button>
-        <button
+        </ActionButton>
+        <ActionButton
           type="button"
           onClick={playTonic}
           disabled={!soundOn || isPlaying}
@@ -468,8 +469,8 @@ export function ProgressionEarMode({
         >
           <Music2 size={13} className="text-amber-300" aria-hidden="true" />
           <span className="ui-action-label text-amber-200">{t('action.tonic')}</span>
-        </button>
-        <button
+        </ActionButton>
+        <ActionButton
           type="button"
           onClick={playProgression}
           disabled={!soundOn || isPlaying}
@@ -479,8 +480,8 @@ export function ProgressionEarMode({
           <span className="ui-action-label text-slate-300">
             {hasHeardProgression ? t('action.replay') : t('action.play')}
           </span>
-        </button>
-        <button
+        </ActionButton>
+        <ActionButton
           type="button"
           onClick={confirmAnswer}
           disabled={feedback !== null || !allFilled}
@@ -488,11 +489,11 @@ export function ProgressionEarMode({
         >
           <Check size={13} className="text-emerald-300" aria-hidden="true" />
           <span className="ui-action-label text-emerald-200">{t('action.check')}</span>
-        </button>
-        <button type="button" onClick={skip} className="btn-action btn-neutral touch-none">
+        </ActionButton>
+        <ActionButton type="button" onClick={skip} className="btn-action btn-neutral touch-none">
           <SkipForward size={13} className="text-slate-400" aria-hidden="true" />
           <span className="ui-action-label text-slate-400">{t('action.skip')}</span>
-        </button>
+        </ActionButton>
       </div>
     </div>
   );

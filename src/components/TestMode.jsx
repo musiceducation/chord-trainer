@@ -2,6 +2,9 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { Check, SkipForward, Sparkles, Lightbulb } from 'lucide-react';
 import { AnswerSurface } from './AnswerSurface.jsx';
 import { PracticeSetupRow } from './PracticeSetupRow.jsx';
+import { ActionButton } from './motion/ActionButton.jsx';
+import { ChordPrompt } from './motion/ChordPrompt.jsx';
+import { ProgressDots } from './motion/ProgressDots.jsx';
 import { usePiano } from '../hooks/usePiano.js';
 import { useTimeoutCleanup } from '../hooks/useTimeoutCleanup.js';
 import {
@@ -303,12 +306,11 @@ export function TestMode({
           <div className="ui-kicker mb-3">
             {t(chordTypeI18nKey(question.type))}
           </div>
-          <div
+          <ChordPrompt
+            text={prompt}
             className={`display-font font-black leading-[0.85] tracking-tighter relative ${feedback === 'correct' ? 'chord-success' : 'chord-idle'}`}
             style={{ fontSize: promptSize, color: '#DCE7FF' }}
-          >
-            {prompt}
-          </div>
+          />
           {feedback === 'correct' && (
             <>
               <div className="absolute -top-3 -right-1 sparkle-anim"><Sparkles size={22} className="text-emerald-200" /></div>
@@ -317,26 +319,11 @@ export function TestMode({
           )}
         </div>
 
-        <div className="mt-5 flex items-center gap-2.5">
-          {[...Array(question.pcs.size)].map((_, i) => {
-            const filled = i < lockedCorrect.size;
-            return (
-              <div
-                key={i}
-                className="rounded-full transition-all duration-500 progress-dot"
-                style={{
-                  width: filled ? '28px' : '8px',
-                  background: filled
-                    ? (feedback === 'correct'
-                      ? 'linear-gradient(90deg, #7ADCC8, #4FB8A0)'
-                      : 'linear-gradient(90deg, #7AA2F7, #BB9AF7)')
-                    : 'rgba(255,255,255,0.08)',
-                  boxShadow: filled ? '0 0 12px rgba(122,162,247,0.5)' : 'none',
-                }}
-              />
-            );
-          })}
-        </div>
+        <ProgressDots
+          total={question.pcs.size}
+          filled={lockedCorrect.size}
+          success={feedback === 'correct'}
+        />
 
         <div className="mt-3 min-h-10 text-xs tracking-wider text-center px-3">
           {feedback === 'correct' ? (
@@ -373,7 +360,7 @@ export function TestMode({
       />
 
       <div className="flex justify-center gap-2 pb-2 safe-bottom">
-        <button
+        <ActionButton
           type="button"
           onClick={showHint}
           disabled={feedback === 'correct' || lockedCorrect.size === question.pcs.size}
@@ -381,11 +368,11 @@ export function TestMode({
         >
           <Lightbulb size={13} className="text-amber-300" aria-hidden="true" />
           <span className="ui-action-label text-amber-200">{t('action.hint')}</span>
-        </button>
-        <button type="button" onClick={skip} className="btn-action btn-neutral touch-none">
+        </ActionButton>
+        <ActionButton type="button" onClick={skip} className="btn-action btn-neutral touch-none">
           <SkipForward size={13} className="text-slate-400" aria-hidden="true" />
           <span className="ui-action-label text-slate-400">{t('action.skip')}</span>
-        </button>
+        </ActionButton>
       </div>
     </div>
   );
