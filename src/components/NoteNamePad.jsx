@@ -118,7 +118,7 @@ export function NoteNamePad({
           className="btn-octave disabled:opacity-30 touch-none"
         >
           <ChevronLeft size={12} className="text-slate-400" aria-hidden="true" />
-          <span className="text-[10px] text-slate-500 tracking-wider uppercase">{t('keyboard.lowerLabel')}</span>
+          <span className="text-[11px] text-slate-500">{t('keyboard.lowerLabel')}</span>
         </button>
         <div className="keyboard-octave-label">{t('keyboard.octaveN', { n: octave })}</div>
         <button
@@ -128,7 +128,7 @@ export function NoteNamePad({
           disabled={disabled || !canShiftSharedOctave(keyboardStart, 1)}
           className="btn-octave disabled:opacity-30 touch-none"
         >
-          <span className="text-[10px] text-slate-500 tracking-wider uppercase">{t('keyboard.higherLabel')}</span>
+          <span className="text-[11px] text-slate-500">{t('keyboard.higherLabel')}</span>
           <ChevronRight size={12} className="text-slate-400" aria-hidden="true" />
         </button>
       </div>
