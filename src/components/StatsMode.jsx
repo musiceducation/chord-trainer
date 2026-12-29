@@ -2,8 +2,13 @@ import { useMemo, useState } from 'react';
 import {
   Check, BarChart3, Flame, Headphones, AlertTriangle, Trophy, Trash2, Lock,
 } from 'lucide-react';
+import { motion } from 'motion/react';
 import { StatCard } from './StatCard.jsx';
 import { ConfirmDialog } from './ConfirmDialog.jsx';
+import { BlurFade } from './magicui/BlurFade.jsx';
+import { ActionButton } from './motion/ActionButton.jsx';
+import { RollingNumber } from './motion/RollingNumber.jsx';
+import { easeOutSoft } from '../lib/motionEase.js';
 import { ACHIEVEMENTS } from '../lib/constants.js';
 import { formatChord } from '../lib/chords.js';
 import { computeAccuracy, DEFAULT_STATS, getWeakestChords } from '../lib/stats.js';
@@ -33,36 +38,40 @@ export function StatsMode({
     <div className={`mode-panel ${hidden ? 'mode-hidden' : ''}`} aria-hidden={hidden}>
       <div className="flex-1 overflow-y-auto pb-4">
         {fullStats ? (
-        <div className="mb-4 p-4 rounded-2xl panel-soft">
+        <BlurFade className="mb-4 p-4 rounded-2xl panel-soft">
           <div className="flex items-end justify-between gap-4">
             <div>
               <div className="flex items-center gap-1.5 mb-1.5">
                 <BarChart3 size={14} className="text-blue-300" aria-hidden="true" />
                 <span className="ui-kicker">{t('stats.accuracy')}</span>
               </div>
-              <div className="display-font text-4xl font-black tabular-nums text-slate-100">{accuracy}%</div>
+              <div className="display-font text-4xl font-black tabular-nums text-slate-100">
+                <RollingNumber value={accuracy} suffix="%" />
+              </div>
             </div>
             <div className="text-right">
               <div className="flex items-center justify-end gap-1.5 mb-1.5">
                 <Flame size={14} className="text-orange-300" aria-hidden="true" />
                 <span className="ui-kicker">{t('stats.bestStreak')}</span>
               </div>
-              <div className="display-font text-3xl font-black tabular-nums text-slate-100">{stats.bestStreak}</div>
+              <div className="display-font text-3xl font-black tabular-nums text-slate-100">
+                <RollingNumber value={stats.bestStreak} />
+              </div>
             </div>
           </div>
           <div className="mt-3 flex items-center justify-between gap-3 text-xs text-slate-400">
             <span className="inline-flex items-center gap-1.5">
               <Check size={12} className="text-emerald-300" aria-hidden="true" />
-              {t('stats.totalCorrect')} {stats.totalCorrect}
+              {t('stats.totalCorrect')} <RollingNumber value={stats.totalCorrect} />
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Headphones size={12} className="text-purple-300" aria-hidden="true" />
-              {t('stats.earCorrect')} {stats.earCorrect || 0}
+              {t('stats.earCorrect')} <RollingNumber value={stats.earCorrect || 0} />
             </span>
           </div>
-        </div>
+        </BlurFade>
         ) : (
-          <div className="mb-4">
+          <BlurFade className="mb-4">
             <div className="ui-kicker mb-2">
               {t('stats.sessionTitle')}
             </div>
@@ -79,7 +88,7 @@ export function StatsMode({
               <Lock size={14} className="text-amber-300" aria-hidden="true" />
               {t('stats.fullLocked')}
             </button>
-          </div>
+          </BlurFade>
         )}
 
         {fullStats && (
@@ -97,10 +106,12 @@ export function StatsMode({
                 <div key={c.name} className="flex items-center gap-3">
                   <div className="display-font text-base font-bold text-slate-200 w-20">{formatChord(c.name)}</div>
                   <div className="flex-1 h-2 rounded-full overflow-hidden bg-white/5">
-                    <div
-                      className="h-full rounded-full transition-all"
+                    <motion.div
+                      className="h-full rounded-full"
+                      initial={{ width: 0 }}
+                      animate={{ width: `${c.rate * 100}%` }}
+                      transition={{ duration: 0.55, ease: easeOutSoft }}
                       style={{
-                        width: `${c.rate * 100}%`,
                         background: c.rate < 0.5
                           ? 'linear-gradient(90deg, #E8A0AE, #C97B8A)'
                           : c.rate < 0.75
@@ -158,10 +169,10 @@ export function StatsMode({
         )}
 
         <div className="flex justify-center pb-2 safe-bottom">
-          <button type="button" onClick={() => setConfirmOpen(true)} className="btn-action btn-danger-soft touch-none">
+          <ActionButton type="button" onClick={() => setConfirmOpen(true)} className="btn-action btn-danger-soft touch-none">
             <Trash2 size={13} className="text-rose-300" aria-hidden="true" />
             <span className="ui-action-label text-rose-200">{t('stats.reset')}</span>
-          </button>
+          </ActionButton>
         </div>
       </div>
 

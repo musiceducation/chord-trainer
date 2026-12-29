@@ -1,6 +1,9 @@
+import { motion } from 'motion/react';
 import { purchaseGate } from '../lib/iap.js';
 import { PRIVACY_POLICY_URL, TERMS_OF_USE_URL } from '../lib/legal.js';
 import { openExternalUrl } from '../lib/openExternalUrl.js';
+import { GlassSurface } from './motion/GlassSurface.jsx';
+import { ActionButton } from './motion/ActionButton.jsx';
 
 export function priceText({ price, status, unavailableLabel }) {
   if (price) return price;
@@ -87,7 +90,14 @@ export function PaywallSheet({
         aria-label={closeLabel}
         onClick={onClose}
       />
-      <div className="relative z-10 w-full max-w-sm max-h-[min(92dvh,680px)] overflow-y-auto rounded-2xl p-5 panel-solid">
+      <motion.div
+        className="relative z-10 w-full max-w-sm"
+        initial={{ opacity: 0, y: 28, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+      >
+      <GlassSurface cornerRadius={16} className="rounded-2xl">
+      <div className="relative z-10 w-full max-h-[min(92dvh,680px)] overflow-y-auto rounded-2xl p-5 panel-solid">
         <h2 id="paywall-title" className="text-base font-semibold text-slate-100 mb-1">
           {subscriptionTitle || title}
         </h2>
@@ -115,7 +125,7 @@ export function PaywallSheet({
         )}
         <div className="flex flex-col gap-2">
           {showRetry && (
-            <button
+            <ActionButton
               type="button"
               className="btn-secondary justify-center touch-none"
               disabled={busy}
@@ -123,9 +133,9 @@ export function PaywallSheet({
               data-testid="paywall-retry"
             >
               {busy ? '…' : retryLabel}
-            </button>
+            </ActionButton>
           )}
-          <button
+          <ActionButton
             type="button"
             className="py-2.5 rounded-xl text-sm font-semibold text-slate-900 touch-none active:scale-[0.98] disabled:opacity-60"
             style={{ background: 'linear-gradient(135deg, #E8C872, #C9A050)' }}
@@ -133,25 +143,27 @@ export function PaywallSheet({
             onClick={onBuy}
           >
             {busy ? '…' : buyLabel}
-          </button>
+          </ActionButton>
           <LegalLinks privacyLabel={privacyLabel} termsLabel={termsLabel} className="justify-center" />
-          <button
+          <ActionButton
             type="button"
             className="btn-secondary justify-center touch-none"
             disabled={busy || !native}
             onClick={onRestore}
           >
             {restoreLabel}
-          </button>
-          <button
+          </ActionButton>
+          <ActionButton
             type="button"
             className="btn-secondary justify-center touch-none"
             onClick={onClose}
           >
             {closeLabel}
-          </button>
+          </ActionButton>
         </div>
       </div>
+      </GlassSurface>
+      </motion.div>
     </div>
   );
 }

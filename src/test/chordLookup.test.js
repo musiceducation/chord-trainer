@@ -16,6 +16,7 @@ import {
   lookupLoopStep,
   parseChordSymbol,
   removeLookupQueueAt,
+  reorderLookupQueue,
   runLookupLoop,
   supportedChordFormatList,
 } from '../lib/chordLookup.js';
@@ -524,6 +525,7 @@ describe('lookup loop queue', () => {
     expect(removed.map((item) => item.name)).toEqual(['C', 'F#sus2', 'Bb7', 'Ebdim7', 'G7b9', 'Cm7b5', 'Cmaj9']);
     expect(removeLookupQueueAt(queue, -1)).toBe(queue);
     expect(removeLookupQueueAt(queue, 99)).toBe(queue);
+    expect(reorderLookupQueue(queue, 0, 2).map((item) => item.name).slice(0, 3)).toEqual(['Am7', 'F#sus2', 'C']);
   });
 
   it('walks the queue from the start and wraps', () => {

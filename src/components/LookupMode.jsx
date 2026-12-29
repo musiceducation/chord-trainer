@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Keyboard } from './Keyboard.jsx';
+import { LookupQueue } from './LookupQueue.jsx';
+import { ChordPrompt } from './motion/ChordPrompt.jsx';
 import { usePiano } from '../hooks/usePiano.js';
 import { chordTypeI18nKey } from '../lib/chords.js';
 import {
@@ -10,6 +12,7 @@ import {
   lookupFromPick,
   lookupFromSymbol,
   removeLookupQueueAt,
+  reorderLookupQueue,
   runLookupLoop,
 } from '../lib/chordLookup.js';
 import { ROOTS } from '../lib/constants.js';
@@ -165,6 +168,14 @@ export function LookupMode({ soundOn, pianoSound, hidden }) {
     });
   };
 
+  const reorderQueue = (fromIndex, toIndex) => {
+    const playingId = activeIndex >= 0 ? queue[activeIndex]?.id : null;
+    const nextQueue = reorderLookupQueue(queue, fromIndex, toIndex);
+    setQueue(nextQueue);
+    if (playingId == null) return;
+    setActiveIndex(nextQueue.findIndex((item) => item.id === playingId));
+  };
+
   const clearQueue = () => {
     setQueue([]);
     stopLoop();
@@ -247,13 +258,12 @@ export function LookupMode({ soundOn, pianoSound, hidden }) {
             <div className="ui-kicker mb-1">
               {t(chordTypeI18nKey(type))}
             </div>
-            <div
+            <ChordPrompt
+              text={chordName}
               data-testid="lookup-chord-name"
               className="display-font font-black leading-none tracking-tight text-[#DCE7FF]"
               style={{ fontSize: 'clamp(32px, 10vw, 56px)' }}
-            >
-              {chordName}
-            </div>
+            />
           </>
         ) : (
           <p className="text-sm text-slate-400 leading-relaxed px-2 pt-2">{t('lookup.prompt')}</p>
@@ -404,40 +414,13 @@ export function LookupMode({ soundOn, pianoSound, hidden }) {
             </button>
           </div>
         </div>
-        <div
-          className="flex flex-wrap gap-1.5 min-h-[1.75rem] items-center"
-          data-testid="lookup-queue-list"
-          role={queue.length ? 'list' : undefined}
-          aria-label={queue.length ? t('lookup.queue') : undefined}
-        >
-          {queue.length === 0 ? (
-            <p className="text-[11px] text-slate-500 leading-snug">{t('lookup.queueEmpty')}</p>
-          ) : queue.map((item, index) => {
-            const current = playing && activeIndex === index;
-            return (
-              <span
-                key={item.id}
-                role="listitem"
-                data-testid={`lookup-queue-item-${index}`}
-                data-playing={current ? 'true' : undefined}
-                aria-current={current ? 'step' : undefined}
-                className="inline-flex items-center gap-0.5 pl-2.5 pr-1 py-1 rounded-full text-[11px]"
-                style={chipStyle(current)}
-              >
-                <span>{item.name}</span>
-                <button
-                  type="button"
-                  data-testid={`lookup-queue-remove-${index}`}
-                  aria-label={t('lookup.queueRemove', { name: item.name })}
-                  onClick={() => removeAt(index)}
-                  className="w-5 h-5 rounded-full text-[13px] leading-none text-slate-400 touch-none"
-                >
-                  ×
-                </button>
-              </span>
-            );
-          })}
-        </div>
+        <LookupQueue
+          queue={queue}
+          playing={playing}
+          activeIndex={activeIndex}
+          onRemove={removeAt}
+          onReorder={reorderQueue}
+        />
       </div>
 
       <Keyboard

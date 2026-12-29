@@ -291,6 +291,20 @@ export function removeLookupQueueAt(queue, index) {
   return queue.filter((_, i) => i !== index);
 }
 
+/** Move a queued chord. Invalid indexes leave the original queue untouched. */
+export function reorderLookupQueue(queue, fromIndex, toIndex) {
+  if (!Array.isArray(queue)) return [];
+  if (!Number.isInteger(fromIndex) || !Number.isInteger(toIndex)) return queue;
+  if (fromIndex < 0 || toIndex < 0 || fromIndex >= queue.length || toIndex >= queue.length) {
+    return queue;
+  }
+  if (fromIndex === toIndex) return queue;
+  const next = queue.slice();
+  const [item] = next.splice(fromIndex, 1);
+  next.splice(toIndex, 0, item);
+  return next;
+}
+
 /**
  * Next attack. `cursor` counts attacks from 0 and is not wrapped, so a chord
  * appended while looping still waits until the playhead reaches it.

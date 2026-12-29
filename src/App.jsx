@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
+import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import {
   Volume2, VolumeX, Flame, Settings, Sparkles, Headphones, Ear, BarChart3, ListMusic, Lock, GraduationCap, Search,
 } from 'lucide-react';
@@ -37,6 +38,11 @@ import {
 import { requestNativeReview } from './native/inAppReview.js';
 import { IapToast, PaywallSheet } from './components/PaywallSheet.jsx';
 import { readShotConfig } from './lib/shotMode.js';
+import { easeOutSoft } from './lib/motionEase.js';
+import { AppAurora } from './components/react-bits/AppAurora.jsx';
+import { BlurFade } from './components/magicui/BlurFade.jsx';
+import { GlassSurface } from './components/motion/GlassSurface.jsx';
+import { RollingNumber } from './components/motion/RollingNumber.jsx';
 
 const TAB_ICONS = {
   test: Sparkles,
@@ -249,6 +255,7 @@ export default function App() {
 
   return (
     <div lang={htmlLangFor(lang)} className="app-shell w-full text-slate-200 select-none relative overflow-hidden bg-[#070912]">
+      <AppAurora tab={tab} />
       <div
         className="absolute top-[-20%] left-[-10%] w-[500px] h-[500px] rounded-full ambient-glow float-orb pointer-events-none ambient-orb"
         style={{
@@ -275,13 +282,15 @@ export default function App() {
           <div className="flex items-center gap-2">
             <div className="chip flex items-center gap-1.5 px-3 py-1.5 rounded-full" title={t('session.streak')}>
               <Flame size={12} className="text-orange-400" aria-hidden="true" />
-              <span className="font-bold mono-font text-sm text-slate-100">{scoreInfo.streak}</span>
-              <span className="text-slate-600 text-xs mono-font">/ {stats.bestStreak}</span>
+              <span className="font-bold mono-font text-sm text-slate-100">
+                <RollingNumber value={scoreInfo.streak} />
+              </span>
+              <span className="text-slate-600 text-xs mono-font">/ <RollingNumber value={stats.bestStreak} /></span>
             </div>
             <div className="chip flex items-center gap-1.5 px-3 py-1.5 rounded-full" title={t('session.accuracy')}>
               <Sparkles size={12} className="text-purple-300" aria-hidden="true" />
               <span className="font-bold mono-font text-sm text-slate-100">
-                {sessionAccuracy}<span className="text-xs text-slate-500">%</span>
+                <RollingNumber value={sessionAccuracy} suffix="%" />
               </span>
             </div>
           </div>
@@ -311,6 +320,7 @@ export default function App() {
           </div>
         </header>
 
+        <LayoutGroup>
         <nav aria-label={t('nav.main')} className="flex gap-1.5 mb-3 p-1 rounded-2xl panel-soft overflow-x-auto">
           {TABS.map((item) => {
             const active = tab === item.key;
@@ -329,16 +339,27 @@ export default function App() {
                   setTab(item.key);
                   setShowSettings(false);
                 }}
-                className="flex-1 shrink-0 min-w-[3.35rem] flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-[10px] sm:text-[11px] font-semibold whitespace-nowrap transition-all touch-none active:scale-[0.98]"
+                className="relative flex-1 shrink-0 min-w-[3.35rem] flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-[10px] sm:text-[11px] font-semibold whitespace-nowrap transition-all touch-none active:scale-[0.98]"
                 style={{
-                  background: active ? `linear-gradient(135deg, ${item.accent.replace('0.4', '0.18')}, ${item.accent.replace('0.4', '0.06')})` : 'transparent',
-                  border: `1px solid ${active ? item.accent : 'transparent'}`,
+                  background: 'transparent',
+                  border: '1px solid transparent',
                   color: active ? '#F0F4FF' : '#565F89',
-                  boxShadow: active ? `0 4px 16px ${item.accent.replace('0.4', '0.15')}` : 'none',
                 }}
               >
-                <Icon size={14} aria-hidden="true" />
-                <span className="flex items-center gap-0.5">
+                {active && (
+                  <motion.span
+                    layoutId="tab-active-pill"
+                    className="absolute inset-0 rounded-xl"
+                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                    style={{
+                      background: `linear-gradient(135deg, ${item.accent.replace('0.4', '0.18')}, ${item.accent.replace('0.4', '0.06')})`,
+                      border: `1px solid ${item.accent}`,
+                      boxShadow: `0 4px 16px ${item.accent.replace('0.4', '0.15')}`,
+                    }}
+                  />
+                )}
+                <Icon size={14} aria-hidden="true" className="relative z-10" />
+                <span className="relative z-10 flex items-center gap-0.5">
                   {t(`tab.${item.key}`)}
                   {locked && <Lock size={9} className="text-amber-300" aria-hidden="true" />}
                 </span>
@@ -346,9 +367,10 @@ export default function App() {
             );
           })}
         </nav>
+        </LayoutGroup>
 
         {showCoachRow && (
-          <div className="flex items-center gap-2 mb-3">
+          <BlurFade className="flex items-center gap-2 mb-3" duration={0.32}>
             {coachLine ? <p className="mode-coach flex-1 min-w-0">{coachLine}</p> : <span className="flex-1" />}
             {showRampChip && (
               <span className="guide-skip-inline">{t('ramp.now', { level: t(`difficulty.${rampLevel}`) })}</span>
@@ -362,13 +384,23 @@ export default function App() {
                 {t('ramp.proNudge')}
               </button>
             )}
-          </div>
+          </BlurFade>
         )}
 
+        <AnimatePresence>
         {showSettings && (
+          <motion.div
+            key="settings-panel"
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.28, ease: easeOutSoft }}
+          >
+          <BlurFade duration={0.32}>
+          <GlassSurface className="mb-3" cornerRadius={16}>
           <section
             aria-label={t('settings.aria')}
-            className="mb-3 p-3 pb-4 rounded-2xl chord-name panel-solid relative z-20 max-h-[min(62dvh,560px)] overflow-y-auto overscroll-contain"
+            className="p-3 pb-4 rounded-2xl chord-name panel-solid relative z-20 max-h-[min(62dvh,560px)] overflow-y-auto overscroll-contain"
           >
             {tab === 'progression' && (
               <>
@@ -516,7 +548,11 @@ export default function App() {
               />
             )}
           </section>
+          </GlassSurface>
+          </BlurFade>
+          </motion.div>
         )}
+        </AnimatePresence>
 
         <main className="flex flex-col flex-1 min-h-0">
           <TestMode

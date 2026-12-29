@@ -16,6 +16,8 @@
     "cap:screenshots": "node scripts/capture-asc-screenshots.mjs"
   },
   "dependencies": {
+    "@animate-ui/react": "^2.5.2",
+    "@base-ui/react": "^1.10.0",
     "@capacitor-community/in-app-review": "^7.1.0",
     "@capacitor/browser": "^7.0.5",
     "@capacitor/core": "^7.0.0",
@@ -23,9 +25,16 @@
     "@capacitor/splash-screen": "^7.0.0",
     "@capacitor/status-bar": "^7.0.0",
     "@capgo/native-purchases": "7.19.3",
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
+    "@number-flow/react": "^0.6.2",
+    "bezier-easing": "^3.2.0",
+    "liquid-glass-react": "^1.1.1",
     "lucide-react": "^0.469.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "motion": "^15.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.0.0",
