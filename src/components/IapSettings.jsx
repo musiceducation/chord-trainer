@@ -48,7 +48,7 @@ export function IapSettings({
 
   return (
     <div className="mt-3">
-      <div className="text-[10px] text-slate-500 uppercase tracking-[0.3em] mb-2.5 font-semibold">
+      <div className="ui-kicker mb-2.5">
         {labels.proName}
       </div>
       {!native && (
@@ -98,7 +98,7 @@ export function IapSettings({
         className="mb-3"
       />
 
-      <div className="text-[10px] text-slate-500 uppercase tracking-[0.3em] mb-2.5 font-semibold">
+      <div className="ui-kicker mb-2.5">
         {labels.supportSection}
       </div>
       <p className="text-xs text-slate-400 mb-2">{labels.supportDisclaimer}</p>

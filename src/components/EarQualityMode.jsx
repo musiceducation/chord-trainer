@@ -176,11 +176,11 @@ export function EarQualityMode({
     <div className={`mode-panel ${hidden ? 'mode-hidden' : ''}`} aria-hidden={hidden} inert={hidden ? true : undefined}>
       <div aria-live="polite" className="sr-only">{liveMessage}</div>
       <div className="flex-1 min-h-0 overflow-y-auto">
-        <div className="text-[10px] tracking-[0.5em] text-sky-300/80 uppercase mb-2 font-medium text-center">
+        <div className="ui-kicker mb-2 text-center text-sky-300/80">
           {t('listen.title')}
         </div>
         <div className="flex items-center justify-center gap-3 mb-1.5 px-1">
-          <div className="text-[10px] text-slate-500 uppercase tracking-[0.25em] font-semibold">
+          <div className="ui-kicker">
             {t('listen.pool')}
           </div>
           <button
@@ -188,7 +188,7 @@ export function EarQualityMode({
             data-testid="quality-pool-select-all"
             onClick={selectAll}
             disabled={allSelected}
-            className="text-[10px] uppercase tracking-[0.16em] font-semibold text-sky-300 disabled:text-slate-600 touch-none active:opacity-70"
+            className="text-[11px] font-semibold text-sky-300 disabled:text-slate-600 touch-none active:opacity-70"
           >
             {t('listen.selectAll')}
           </button>
@@ -231,12 +231,12 @@ export function EarQualityMode({
           <div className="mt-3 text-center">
             <div className="text-sm text-slate-300 font-semibold tracking-wider mb-1">{t('listen.tapToHear')}</div>
             <div className="text-xs text-slate-500 tracking-wider">{t('listen.pickQuality')}</div>
-            <div className="text-[10px] text-slate-600 uppercase tracking-[0.2em] mt-1">{t('listen.rootOnly')}</div>
+            <div className="ui-kicker mt-1 text-slate-500">{t('listen.rootOnly')}</div>
             {!soundOn && <div className="text-xs text-amber-300/80 mt-2">{t('ear.soundOff')}</div>}
           </div>
           <div className="mt-3 min-h-8 text-xs tracking-wider text-center">
             {feedback === 'correct' ? (
-              <div className="flex items-center justify-center gap-1.5 text-emerald-300 font-semibold uppercase">
+              <div className="flex items-center justify-center gap-1.5 text-emerald-300 font-semibold">
                 <Check size={12} aria-hidden="true" />
                 <span>{qualityName(question.type)}</span>
               </div>
@@ -270,7 +270,7 @@ export function EarQualityMode({
           className="btn-action btn-hint disabled:opacity-30 touch-none"
         >
           <Lightbulb size={13} className="text-amber-300" aria-hidden="true" />
-          <span className="text-xs text-amber-200 tracking-wider uppercase font-medium">{t('action.hint')}</span>
+          <span className="ui-action-label text-amber-200">{t('action.hint')}</span>
         </button>
         <button
           type="button"
@@ -279,11 +279,11 @@ export function EarQualityMode({
           className="btn-action btn-ear disabled:opacity-40 touch-none"
         >
           <Play size={13} className="text-emerald-300" aria-hidden="true" />
-          <span className="text-xs text-emerald-200 tracking-wider uppercase font-medium">{t('action.replay')}</span>
+          <span className="ui-action-label text-emerald-200">{t('action.replay')}</span>
         </button>
         <button type="button" onClick={skip} className="btn-action btn-neutral touch-none">
           <SkipForward size={13} className="text-slate-400" aria-hidden="true" />
-          <span className="text-xs text-slate-400 tracking-wider uppercase font-medium">{t('action.skip')}</span>
+          <span className="ui-action-label text-slate-400">{t('action.skip')}</span>
         </button>
       </div>
     </div>

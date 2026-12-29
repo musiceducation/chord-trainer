@@ -311,10 +311,10 @@ export function ProgressionEarMode({
       <div aria-live="polite" className="sr-only">{liveMessage}</div>
       <div className="flex-1 flex flex-col items-center justify-center min-h-0 relative overflow-y-auto">
         <div key={question.label} className="chord-name text-center relative">
-          <div className="text-[10px] tracking-[0.5em] text-slate-500 mb-3 font-medium">
+          <div className="ui-kicker mb-3">
             <span className="normal-case">{keyRoot}</span>
             {' '}
-            <span className="uppercase">{t('progression.majorSuffix')}</span>
+            <span>{t('progression.majorSuffix')}</span>
           </div>
           <div
             className={`flex items-end justify-center gap-3 sm:gap-4 ${feedback === 'correct' ? 'chord-success' : ''} ${feedback === 'wrong' ? 'wrong-shake' : ''}`}
@@ -382,13 +382,13 @@ export function ProgressionEarMode({
 
         <div className="mt-3 min-h-10 text-xs tracking-wider text-center px-3">
           {feedback === 'correct' ? (
-            <div className="flex items-center justify-center gap-1.5 text-emerald-300 font-semibold uppercase">
+            <div className="flex items-center justify-center gap-1.5 text-emerald-300 font-semibold">
               <Check size={12} aria-hidden="true" /><span>{t('action.perfect')}</span>
             </div>
           ) : allFilled && feedback !== 'wrong' ? (
-            <div className="text-slate-400 uppercase">{t('progression.confirm')}</div>
+            <div className="text-slate-400">{t('progression.confirm')}</div>
           ) : (
-            <div className="text-slate-600 uppercase">
+            <div className="text-slate-500">
               {t('progression.chordsCount', { n: answered, total: question.length })}
             </div>
           )}
@@ -404,11 +404,11 @@ export function ProgressionEarMode({
             className="btn-octave disabled:opacity-30 touch-none"
           >
             <Undo2 size={12} className="text-slate-400" aria-hidden="true" />
-            <span className="text-[10px] text-slate-500 tracking-wider uppercase">{t('action.undo')}</span>
+            <span className="text-[11px] text-slate-500">{t('action.undo')}</span>
           </button>
           <div className="keyboard-octave-label">{t('progression.degree')}</div>
           <div className="btn-octave opacity-0 pointer-events-none" aria-hidden="true">
-            <span className="text-[10px] tracking-wider uppercase">{t('action.check')}</span>
+            <span className="text-[11px]">{t('action.check')}</span>
           </div>
         </div>
 
@@ -458,7 +458,7 @@ export function ProgressionEarMode({
           className="btn-action btn-hint disabled:opacity-30 touch-none"
         >
           <Lightbulb size={13} className="text-amber-300" aria-hidden="true" />
-          <span className="text-xs text-amber-200 tracking-wider uppercase font-medium">{t('action.hint')}</span>
+          <span className="ui-action-label text-amber-200">{t('action.hint')}</span>
         </button>
         <button
           type="button"
@@ -467,7 +467,7 @@ export function ProgressionEarMode({
           className="btn-action btn-neutral disabled:opacity-30 touch-none"
         >
           <Music2 size={13} className="text-amber-300" aria-hidden="true" />
-          <span className="text-xs text-amber-200 tracking-wider uppercase font-medium">{t('action.tonic')}</span>
+          <span className="ui-action-label text-amber-200">{t('action.tonic')}</span>
         </button>
         <button
           type="button"
@@ -476,7 +476,7 @@ export function ProgressionEarMode({
           className="btn-action btn-neutral disabled:opacity-30 touch-none"
         >
           <Play size={13} className="text-slate-300" aria-hidden="true" />
-          <span className="text-xs text-slate-300 tracking-wider uppercase font-medium">
+          <span className="ui-action-label text-slate-300">
             {hasHeardProgression ? t('action.replay') : t('action.play')}
           </span>
         </button>
@@ -487,11 +487,11 @@ export function ProgressionEarMode({
           className="btn-action btn-ear disabled:opacity-30 touch-none"
         >
           <Check size={13} className="text-emerald-300" aria-hidden="true" />
-          <span className="text-xs text-emerald-200 tracking-wider uppercase font-medium">{t('action.check')}</span>
+          <span className="ui-action-label text-emerald-200">{t('action.check')}</span>
         </button>
         <button type="button" onClick={skip} className="btn-action btn-neutral touch-none">
           <SkipForward size={13} className="text-slate-400" aria-hidden="true" />
-          <span className="text-xs text-slate-400 tracking-wider uppercase font-medium">{t('action.skip')}</span>
+          <span className="ui-action-label text-slate-400">{t('action.skip')}</span>
         </button>
       </div>
     </div>

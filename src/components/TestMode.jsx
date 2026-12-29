@@ -300,7 +300,7 @@ export function TestMode({
       )}
       <div className="flex-1 flex flex-col items-center justify-center min-h-0 relative overflow-y-auto">
         <div key={question.id || question.name} className="chord-name text-center relative">
-          <div className="text-[10px] tracking-[0.5em] text-slate-500 uppercase mb-3 font-medium">
+          <div className="ui-kicker mb-3">
             {t(chordTypeI18nKey(question.type))}
           </div>
           <div
@@ -340,13 +340,13 @@ export function TestMode({
 
         <div className="mt-3 min-h-10 text-xs tracking-wider text-center px-3">
           {feedback === 'correct' ? (
-            <div className="flex items-center justify-center gap-1.5 text-emerald-300 font-semibold uppercase">
+            <div className="flex items-center justify-center gap-1.5 text-emerald-300 font-semibold">
               <Check size={12} aria-hidden="true" />
               <span>{t('action.perfect')}</span>
             </div>
           ) : (
             <div className="flex flex-col items-center gap-1">
-              <div className="text-slate-600 uppercase">
+              <div className="text-slate-500">
                 {t('common.notesCount', { n: lockedCorrect.size, total: question.pcs.size })}
               </div>
               {errorCopy && (
@@ -380,11 +380,11 @@ export function TestMode({
           className="btn-action btn-hint disabled:opacity-30 touch-none"
         >
           <Lightbulb size={13} className="text-amber-300" aria-hidden="true" />
-          <span className="text-xs text-amber-200 tracking-wider uppercase font-medium">{t('action.hint')}</span>
+          <span className="ui-action-label text-amber-200">{t('action.hint')}</span>
         </button>
         <button type="button" onClick={skip} className="btn-action btn-neutral touch-none">
           <SkipForward size={13} className="text-slate-400" aria-hidden="true" />
-          <span className="text-xs text-slate-400 tracking-wider uppercase font-medium">{t('action.skip')}</span>
+          <span className="ui-action-label text-slate-400">{t('action.skip')}</span>
         </button>
       </div>
     </div>

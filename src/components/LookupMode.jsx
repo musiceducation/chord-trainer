@@ -244,7 +244,7 @@ export function LookupMode({ soundOn, pianoSound, hidden }) {
       <div className="shrink-0 text-center mb-2 min-h-[3.25rem]">
         {ready ? (
           <>
-            <div className="text-[10px] tracking-[0.35em] text-slate-500 uppercase mb-1 font-medium">
+            <div className="ui-kicker mb-1">
               {t(chordTypeI18nKey(type))}
             </div>
             <div
@@ -261,7 +261,7 @@ export function LookupMode({ soundOn, pianoSound, hidden }) {
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto">
-        <div className="text-[10px] text-slate-500 uppercase tracking-[0.25em] mb-1.5 font-semibold">
+        <div className="ui-kicker mb-1.5">
           {t('lookup.root')}
         </div>
         <div className="grid grid-cols-6 gap-1.5 mb-3" role="group" aria-label={t('lookup.root')}>
@@ -283,7 +283,7 @@ export function LookupMode({ soundOn, pianoSound, hidden }) {
           })}
         </div>
 
-        <div className="text-[10px] text-slate-500 uppercase tracking-[0.25em] mb-1.5 font-semibold">
+        <div className="ui-kicker mb-1.5">
           {t('lookup.quality')}
         </div>
         <div
@@ -348,7 +348,7 @@ export function LookupMode({ soundOn, pianoSound, hidden }) {
           id="lookup-error"
           role="alert"
           data-testid="lookup-error"
-          className="shrink-0 text-rose-300 text-xs leading-relaxed mt-2 font-medium"
+          className="shrink-0 text-rose-200/90 text-xs leading-relaxed mt-2 font-medium"
         >
           {error}
         </p>
@@ -356,7 +356,7 @@ export function LookupMode({ soundOn, pianoSound, hidden }) {
 
       <div className="shrink-0 mt-2" data-testid="lookup-queue">
         <div className="flex items-center gap-1.5 mb-1.5">
-          <div className="text-[10px] text-slate-500 uppercase tracking-[0.25em] font-semibold shrink-0">
+          <div className="ui-kicker shrink-0">
             {t('lookup.queue')}
           </div>
           <div className="flex flex-1 flex-wrap justify-end gap-1.5">

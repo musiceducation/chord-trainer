@@ -222,7 +222,7 @@ export default function App() {
 
   const firstHintReady = !shotActive;
   // Train has no persistent "Listen → play it back" subtitle.
-  let coachLine = tab === 'ear' ? '' : t(`guide.oneLiner.${tab}`);
+  let coachLine = tab === 'ear' || tab === 'listen' || tab === 'lookup' ? '' : t(`guide.oneLiner.${tab}`);
   if (tab === 'test' && settings.identifyInversions) {
     coachLine = t('identify.findRoot');
   }
@@ -368,11 +368,11 @@ export default function App() {
         {showSettings && (
           <section
             aria-label={t('settings.aria')}
-            className="mb-3 p-3 rounded-2xl chord-name panel-solid relative z-20 max-h-[min(62dvh,560px)] overflow-y-auto overscroll-contain"
+            className="mb-3 p-3 pb-4 rounded-2xl chord-name panel-solid relative z-20 max-h-[min(62dvh,560px)] overflow-y-auto overscroll-contain"
           >
             {tab === 'progression' && (
               <>
-                <div className="text-[10px] text-slate-500 uppercase tracking-[0.3em] mb-2.5 font-semibold">{t('settings.difficulty')}</div>
+                <div className="ui-kicker mb-2.5">{t('settings.difficulty')}</div>
                 <div className="grid grid-cols-2 gap-1.5">
                   {Object.keys(DIFFICULTY_LEVELS).map((key) => {
                     const active = practiceDifficulty === key;
@@ -389,7 +389,7 @@ export default function App() {
                     );
                   })}
                 </div>
-                <div className="text-[10px] text-slate-500 uppercase tracking-[0.3em] mt-3.5 mb-2.5 font-semibold">{t('settings.key')}</div>
+                <div className="ui-kicker mt-3.5 mb-2.5">{t('settings.key')}</div>
                 <div className="grid grid-cols-4 gap-1.5">
                   {TRAINING_KEYS.map((key) => {
                     const active = keyRoot === key;
@@ -408,7 +408,7 @@ export default function App() {
                 </div>
               </>
             )}
-            <div className={`text-[10px] text-slate-500 uppercase tracking-[0.3em] mb-2.5 font-semibold ${tab === 'progression' ? 'mt-3.5' : ''}`}>
+            <div className={`ui-kicker mb-2.5 ${tab === 'progression' ? 'mt-3.5' : ''}`}>
               {t('settings.language')}
             </div>
             <div className="grid grid-cols-3 gap-1.5">
@@ -429,7 +429,7 @@ export default function App() {
                 );
               })}
             </div>
-            <div className="text-[10px] text-slate-500 uppercase tracking-[0.3em] mt-3.5 mb-2.5 font-semibold">
+            <div className="ui-kicker mt-3.5 mb-2.5">
               {t('settings.answerSurface')}
             </div>
             <div className="grid grid-cols-2 gap-1.5">
@@ -449,7 +449,7 @@ export default function App() {
                 );
               })}
             </div>
-            <div className="text-[10px] text-slate-500 uppercase tracking-[0.3em] mt-3.5 mb-2.5 font-semibold">
+            <div className="ui-kicker mt-3.5 mb-2.5">
               {t('settings.pianoSound')}
             </div>
             <div className="grid grid-cols-2 gap-1.5">
@@ -469,7 +469,7 @@ export default function App() {
                 );
               })}
             </div>
-            <div className="text-[10px] text-slate-500 uppercase tracking-[0.3em] mt-3.5 mb-2.5 font-semibold">
+            <div className="ui-kicker mt-3.5 mb-2.5">
               {t('about.section')}
             </div>
             <p className="text-xs text-slate-400 leading-relaxed mb-1 px-0.5">{t('about.pianoCreditAcoustic')}</p>
